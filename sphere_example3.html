@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Iridescent Sphere with Static Shine Toggle</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  body {
+    margin: 0;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: #f2f2f2;
+    font-family: system-ui, sans-serif;
+  }
+
+  /* 320px square container */
+  .sphere-box {
+    width: 320px;
+    height: 320px;
+    border-radius: 16px;
+    background: radial-gradient(circle at 20% 0%, #ffffaa, #f0c000);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    overflow: hidden;
+    margin-bottom: 1em;
+  }
+
+  /* Sphere base */
+  .sphere {
+    width: 240px;
+    height: 240px;
+    border-radius: 50%;
+    position: relative;
+    background:
+      radial-gradient(circle at 25% 25%, rgba(255,255,255,0.9), rgba(255,255,255,0) 40%),
+      radial-gradient(circle at 80% 80%, rgba(0,0,0,0.45), rgba(0,0,0,0) 60%),
+      conic-gradient(from 0deg, #ff6ec4, #7873f5, #4adeff, #fffb7d, #ff6ec4);
+    background-blend-mode: screen, multiply, normal;
+    box-shadow:
+      inset 0 0 18px rgba(0,0,0,0.5),
+      0 0 20px rgba(255,255,255,0.35);
+    animation: rotateSphere 8s linear infinite, hueShift 8s linear infinite;
+  }
+
+  /* Sphere highlight */
+  .sphere::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 10%, rgba(255,255,255,0.7), rgba(255,255,255,0) 50%);
+    mix-blend-mode: screen;
+  }
+
+  /* Non-iridescent mode: remove hue-rotate but keep rotation */
+  .sphere.static {
+    animation: rotateSphere 8s linear infinite;
+  }
+
+  /* Rotation (always active) */
+  @keyframes rotateSphere {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+
+  /* Iridescent color shift */
+  @keyframes hueShift {
+    0% { filter: hue-rotate(0deg); }
+    50% { filter: hue-rotate(180deg); }
+    100% { filter: hue-rotate(360deg); }
+  }
+
+  /* Control styles */
+  button {
+    margin-top: 0.5em;
+    padding: 0.5em 1.2em;
+    border: none;
+    border-radius: 6px;
+    background: #555;
+    color: #fff;
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+
+  button:hover {
+    background: #333;
+  }
+
+  .status {
+    font-size: 0.9rem;
+    margin-top: 0.5em;
+    color: #333;
+  }
+</style>
+</head>
+<body>
+
+<div class="sphere-box">
+  <div class="sphere" id="sphere"></div>
+</div>
+
+<button id="toggleButton">Toggle Iridescent</button>
+<div class="status" id="status">Iridescent: ON</div>
+
+<script>
+  const sphere = document.getElementById('sphere');
+  const toggleButton = document.getElementById('toggleButton');
+  const status = document.getElementById('status');
+  let iridescentOn = true;
+
+  toggleButton.addEventListener('click', () => {
+    iridescentOn = !iridescentOn;
+    sphere.classList.toggle('static', !iridescentOn);
+    status.textContent = `Iridescent: ${iridescentOn ? 'ON' : 'OFF'}`;
+  });
+</script>
+
+</body>
+</html>

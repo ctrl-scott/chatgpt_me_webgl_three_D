@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>320px Iridescent Sphere Toggle Example</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  body {
+    margin: 0;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: #f2f2f2;
+    font-family: system-ui, sans-serif;
+  }
+
+  /* 320px square container */
+  .sphere-box {
+    width: 320px;
+    height: 320px;
+    border-radius: 16px;
+    background: radial-gradient(circle at 20% 0%, #ffffaa, #f0c000);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    overflow: hidden;
+    margin-bottom: 1em;
+  }
+
+  /* Iridescent sphere */
+  .sphere {
+    width: 240px;
+    height: 240px;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 25% 25%, rgba(255,255,255,0.9), rgba(255,255,255,0) 40%),
+      radial-gradient(circle at 80% 80%, rgba(0,0,0,0.45), rgba(0,0,0,0) 60%),
+      conic-gradient(from 0deg, #ff6ec4, #7873f5, #4adeff, #fffb7d, #ff6ec4);
+    background-blend-mode: screen, multiply, normal;
+    box-shadow:
+      inset 0 0 18px rgba(0,0,0,0.5),
+      0 0 20px rgba(255,255,255,0.35);
+    position: relative;
+    animation: spin 8s linear infinite;
+  }
+
+  /* Non-iridescent (static) style */
+  .sphere.static {
+    animation: none;
+    filter: none;
+  }
+
+  /* Sphere highlight */
+  .sphere::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 10%, rgba(255,255,255,0.7), rgba(255,255,255,0) 50%);
+    mix-blend-mode: screen;
+  }
+
+  @keyframes spin {
+    0% { transform: rotate(0deg); filter: hue-rotate(0deg); }
+    50% { transform: rotate(180deg); filter: hue-rotate(180deg); }
+    100% { transform: rotate(360deg); filter: hue-rotate(360deg); }
+  }
+
+  /* Control panel styles */
+  .controls {
+    text-align: center;
+    font-size: 0.9rem;
+  }
+
+  select, label {
+    margin: 0.25em;
+    font-size: 0.9rem;
+  }
+
+  button {
+    margin-top: 0.5em;
+    padding: 0.4em 1em;
+    border: none;
+    border-radius: 6px;
+    background: #666;
+    color: #fff;
+    cursor: pointer;
+  }
+
+  button:hover {
+    background: #333;
+  }
+</style>
+</head>
+<body>
+
+<div class="sphere-box">
+  <div class="sphere" id="sphere"></div>
+</div>
+
+<div class="controls">
+  <strong>Toggle Options:</strong><br>
+
+  <!-- Option 1: Radio Buttons -->
+  <label><input type="radio" name="mode" value="on" checked> Iridescent On</label>
+  <label><input type="radio" name="mode" value="off"> Iridescent Off</label>
+
+  <br><br>
+
+  <!-- Option 2: Dropdown -->
+  <select id="modeSelect">
+    <option value="on">Iridescent On</option>
+    <option value="off">Iridescent Off</option>
+  </select>
+
+  <br><br>
+
+  <!-- Option 3: Click Toggle -->
+  <button id="toggleButton">Toggle Iridescent</button>
+</div>
+
+<script>
+  const sphere = document.getElementById('sphere');
+  const radios = document.querySelectorAll('input[name="mode"]');
+  const dropdown = document.getElementById('modeSelect');
+  const toggleButton = document.getElementById('toggleButton');
+
+  // Radio buttons
+  radios.forEach(radio => {
+    radio.addEventListener('change', () => {
+      sphere.classList.toggle('static', radio.value === 'off');
+    });
+  });
+
+  // Dropdown
+  dropdown.addEventListener('change', () => {
+    sphere.classList.toggle('static', dropdown.value === 'off');
+  });
+
+  // Click toggle
+  toggleButton.addEventListener('click', () => {
+    sphere.classList.toggle('static');
+  });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Iridescent Tetrahedron – Full 360 Motion</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  body {
+    margin: 0;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: #f2f2f2;
+    font-family: system-ui, sans-serif;
+  }
+
+  /* 320px square container */
+  .shape-box {
+    width: 320px;
+    height: 320px;
+    border-radius: 16px;
+    background: radial-gradient(circle at 20% 0%, #ffffaa, #f0c000);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    overflow: hidden;
+    margin-bottom: 1em;
+  }
+
+  /* Orbit wrapper – this is what rotates 360° */
+  .orbit {
+    position: relative;
+    width: 240px;
+    height: 240px;
+    animation: rotateOrbit 8s linear infinite;
+  }
+
+  /* Faint square behind the tetrahedron so rotation is obvious */
+  .orbit::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 8px;
+    border: 3px solid rgba(255, 255, 255, 0.5);
+    background: rgba(0, 0, 0, 0.05);
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.25);
+  }
+
+  /* Tetrahedron (shown as a triangular projection) */
+  .tetra {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 220px;
+    height: 220px;
+    clip-path: polygon(50% 3%, 3% 97%, 97% 97%); /* equilateral-ish triangle */
+    background:
+      radial-gradient(circle at 25% 15%,
+        rgba(255,255,255,0.9),
+        rgba(255,255,255,0) 45%
+      ),
+      linear-gradient(135deg,
+        rgba(0,0,0,0.5),
+        rgba(0,0,0,0) 55%
+      ),
+      conic-gradient(
+        from 0deg,
+        #ff6ec4,
+        #7873f5,
+        #4adeff,
+        #fffb7d,
+        #ff6ec4
+      );
+    background-blend-mode: screen, multiply, normal;
+    box-shadow:
+      0 0 20px rgba(0,0,0,0.4),
+      inset 0 -10px 22px rgba(0,0,0,0.6);
+    animation: hueShift 8s linear infinite; /* iridescent shimmer */
+  }
+
+  /* When iridescent is OFF: keep rotation of orbit, stop hue shift */
+  .tetra.static {
+    animation: none;
+    filter: none;
+  }
+
+  /* Optional internal ridge / edge highlight */
+  .tetra::before {
+    content: "";
+    position: absolute;
+    inset: 5% 14% 8%;
+    clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+    background: linear-gradient(
+      to bottom,
+      rgba(255,255,255,0.5),
+      rgba(255,255,255,0) 55%
+    );
+    mix-blend-mode: screen;
+  }
+
+  /* Marker dot on the top vertex so users see full 360° motion */
+  .marker {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #ffffff;
+    top: calc(3% - 5px);
+    left: 50%;
+    transform: translateX(-50%);
+    box-shadow: 0 0 8px rgba(0,0,0,0.7);
+  }
+
+  /* Continuous rotation of the orbit (tetra + marker + square) */
+  @keyframes rotateOrbit {
+    0%   { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+
+  /* Iridescent color shifting */
+  @keyframes hueShift {
+    0%   { filter: hue-rotate(0deg); }
+    50%  { filter: hue-rotate(180deg); }
+    100% { filter: hue-rotate(360deg); }
+  }
+
+  /* Toggle button + status */
+  button {
+    margin-top: 0.5em;
+    padding: 0.5em 1.4em;
+    border: none;
+    border-radius: 6px;
+    background: #555;
+    color: #fff;
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+
+  button:hover {
+    background: #333;
+  }
+
+  .status {
+    font-size: 0.9rem;
+    margin-top: 0.4em;
+    color: #333;
+  }
+</style>
+</head>
+<body>
+
+<div class="shape-box">
+  <div class="orbit">
+    <div class="tetra" id="tetra">
+      <div class="marker"></div>
+    </div>
+  </div>
+</div>
+
+<button id="toggleButton">Turn Iridescent Off</button>
+<div class="status" id="status">Iridescent: ON</div>
+
+<script>
+  const tetra = document.getElementById('tetra');
+  const toggleButton = document.getElementById('toggleButton');
+  const status = document.getElementById('status');
+  let iridescentOn = true;
+
+  toggleButton.addEventListener('click', () => {
+    iridescentOn = !iridescentOn;
+    tetra.classList.toggle('static', !iridescentOn);
+    status.textContent = 'Iridescent: ' + (iridescentOn ? 'ON' : 'OFF');
+    toggleButton.textContent = iridescentOn
+      ? 'Turn Iridescent Off'
+      : 'Turn Iridescent On';
+  });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Iridescent Sphere – Full 360 Motion</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  body {
+    margin: 0;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: #f2f2f2;
+    font-family: system-ui, sans-serif;
+  }
+
+  /* 320px square container */
+  .sphere-box {
+    width: 320px;
+    height: 320px;
+    border-radius: 16px;
+    background: radial-gradient(circle at 20% 0%, #ffffaa, #f0c000);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    overflow: hidden;
+    margin-bottom: 1em;
+  }
+
+  /* Orbit wrapper: this is what actually rotates */
+  .orbit {
+    position: relative;
+    width: 240px;
+    height: 240px;
+    animation: rotateOrbit 8s linear infinite;
+  }
+
+  /* Square outline behind the sphere (so you see the box spinning) */
+  .orbit::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 8px;
+    border: 3px solid rgba(255, 255, 255, 0.5);
+    background: rgba(0, 0, 0, 0.05);
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.25);
+  }
+
+  /* Sphere itself */
+  .sphere {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 25% 25%,
+        rgba(255,255,255,0.9),
+        rgba(255,255,255,0) 40%
+      ),
+      radial-gradient(circle at 80% 80%,
+        rgba(0,0,0,0.45),
+        rgba(0,0,0,0) 60%
+      ),
+      conic-gradient(
+        from 0deg,
+        #ff6ec4,
+        #7873f5,
+        #4adeff,
+        #fffb7d,
+        #ff6ec4
+      );
+    background-blend-mode: screen, multiply, normal;
+    box-shadow:
+      inset 0 0 18px rgba(0,0,0,0.5),
+      0 0 20px rgba(255,255,255,0.35);
+    animation: hueShift 8s linear infinite; /* color shimmer only */
+  }
+
+  /* When iridescent is OFF: keep rotation via .orbit, drop the hue shifting */
+  .sphere.static {
+	  background:none;
+    animation: none;
+    filter: none;
+  }
+
+  /* Highlight on top of sphere */
+  .sphere::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 10%,
+      rgba(255,255,255,0.7),
+      rgba(255,255,255,0) 50%
+    );
+    mix-blend-mode: screen;
+  }
+
+  /* Marker dot so users clearly see a full 360° orbit */
+  .marker {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #ffffff;
+    top: -5px;           /* sit just outside the circle edge */
+    left: 50%;
+    transform: translateX(-50%);
+    box-shadow: 0 0 8px rgba(0, 0, 0, 0.7);
+  }
+
+  /* Continuous rotation for the orbit (square + sphere + marker) */
+  @keyframes rotateOrbit {
+    0%   { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+
+  /* Iridescent color shifting */
+  @keyframes hueShift {
+    0%   { filter: hue-rotate(0deg); }
+    50%  { filter: hue-rotate(180deg); }
+    100% { filter: hue-rotate(360deg); }
+  }
+
+  /* Simple toggle control */
+  button {
+    margin-top: 0.5em;
+    padding: 0.5em 1.4em;
+    border: none;
+    border-radius: 6px;
+    background: #555;
+    color: #fff;
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+  button:hover {
+    background: #333;
+  }
+  .status {
+    font-size: 0.9rem;
+    margin-top: 0.4em;
+    color: #333;
+  }
+</style>
+</head>
+<body>
+
+<div class="sphere-box">
+  <div class="orbit">
+    <div class="sphere" id="sphere">
+      <div class="marker"></div>
+    </div>
+  </div>
+</div>
+
+<button id="toggleButton">Toggle Iridescent</button>
+<div class="status" id="status">Iridescent: ON</div>
+
+<script>
+  const sphere = document.getElementById('sphere');
+  const toggleButton = document.getElementById('toggleButton');
+  const status = document.getElementById('status');
+  let iridescentOn = true;
+
+  toggleButton.addEventListener('click', () => {
+    iridescentOn = !iridescentOn;
+    sphere.classList.toggle('static', !iridescentOn);
+    status.textContent = 'Iridescent: ' + (iridescentOn ? 'ON' : 'OFF');
+    toggleButton.textContent = iridescentOn
+      ? 'Turn Iridescent Off'
+      : 'Turn Iridescent On';
+  });
+
+  // Set initial button label
+  toggleButton.textContent = 'Turn Iridescent Off';
+</script>
+
+</body>
+</html>
